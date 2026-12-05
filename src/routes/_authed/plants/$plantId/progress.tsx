@@ -23,6 +23,8 @@ import {
   type ProgressFormValues,
 } from '@/features/progress/api'
 import { HealthIcon } from '@/features/progress/HealthIcon'
+import { length, lengthChange } from '@/features/units/units'
+import { useUnits } from '@/features/units/useUnits'
 
 export const Route = createFileRoute('/_authed/plants/$plantId/progress')({
   loader: async ({ context, params }) => {
@@ -45,6 +47,7 @@ function ProgressScreen() {
   const { data: plant } = useSuspenseQuery(plantQuery(plantId))
   const { data: entries } = useSuspenseQuery(progressQuery(plantId))
   const save = useSaveProgress(user.id, plantId)
+  const units = useUnits()
   const photo = usePickedPhoto()
   const fileInput = useRef<HTMLInputElement>(null)
 
@@ -66,7 +69,7 @@ function ProgressScreen() {
     height && wasHeight
       ? height === wasHeight
         ? 'Same as last time'
-        : `${height > wasHeight ? '+' : ''}${height - wasHeight} cm since last time`
+        : `${lengthChange(height - wasHeight, units)} since last time`
       : null
 
   return (
@@ -180,8 +183,7 @@ function ProgressScreen() {
           render={({ field, fieldState }) => (
             <NumberSlider
               label="Height"
-              unit="cm"
-              min={0}
+              units={units}
               max={200}
               value={field.value}
               onChange={field.onChange}
@@ -190,7 +192,7 @@ function ProgressScreen() {
           )}
         />
         <p className="text-center text-caption font-bold text-primary-text">
-          {growth ?? (wasHeight ? `Optional · was ${wasHeight} cm` : 'Optional')}
+          {growth ?? (wasHeight ? `Optional · was ${length(wasHeight, units)}` : 'Optional')}
         </p>
       </FormCard>
 

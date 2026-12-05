@@ -6,12 +6,16 @@ import { FormCard, FormError, FormScreen } from '@/components/FormScreen'
 import { Button } from '@/components/ui/Button'
 import { ChoiceGroup, Switch } from '@/components/ui/ChoiceGroup'
 import { TextField } from '@/components/ui/TextField'
+import { showTemp, tempUnit, type Units } from '@/features/units/units'
+import { useUnits } from '@/features/units/useUnits'
 
 import {
   lightLabels,
   lights,
   roomNameSuggestions,
-  roomSchema,
+  fromUnits,
+  roomSchemaFor,
+  toUnits,
   windowDirs,
   windowLabel,
   type RoomFormValues,
@@ -45,20 +49,25 @@ export function RoomForm({
   error,
   children,
 }: RoomFormProps) {
+  const units = useUnits()
   const {
     register,
     control,
     handleSubmit,
     setValue,
     formState: { errors },
-  } = useForm<RoomFormValues>({ resolver: zodResolver(roomSchema), defaultValues })
+  } = useForm<RoomFormValues>({
+    resolver: zodResolver(roomSchemaFor(units)),
+    // Temperatures in the form are in the user's unit; saving turns them back into °C.
+    defaultValues: toUnits(defaultValues, units),
+  })
 
   return (
     <FormScreen
       back={back}
       title={title}
       subtitle={subtitle}
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={handleSubmit((values) => onSubmit(fromUnits(values, units)))}
       bottomBar={
         <Button type="submit" loading={saving}>
           {submitLabel}
@@ -123,14 +132,16 @@ export function RoomForm({
         <RangeRow
           name="winter"
           label="Winter temp"
-          unit="°C"
+          unit={tempUnit(units)}
+          units={units}
           register={register}
           error={errors.winter}
         />
         <RangeRow
           name="summer"
           label="Summer temp"
-          unit="°C"
+          unit={tempUnit(units)}
+          units={units}
           register={register}
           error={errors.summer}
         />
@@ -138,6 +149,7 @@ export function RoomForm({
           name="humidity"
           label="Humidity"
           unit="%"
+          units={units}
           register={register}
           error={errors.humidity}
         />
@@ -165,12 +177,14 @@ function RangeRow({
   name,
   label,
   unit,
+  units,
   register,
   error,
 }: {
   name: 'winter' | 'summer' | 'humidity'
   label: string
   unit: string
+  units: Units
   register: UseFormRegister<RoomFormValues>
   error: RangeError
 }) {
@@ -188,8 +202,8 @@ function RangeRow({
             type="number"
             // Temperatures can go below zero; the numeric keypad has no minus key.
             inputMode={name === 'humidity' ? 'numeric' : undefined}
-            min={name === 'humidity' ? 0 : -10}
-            max={name === 'humidity' ? 100 : 45}
+            min={name === 'humidity' ? 0 : showTemp(-10, units)}
+            max={name === 'humidity' ? 100 : showTemp(45, units)}
             aria-label={`${label} minimum`}
             aria-invalid={error?.min || error?.message ? true : undefined}
             aria-describedby={message ? errorId : undefined}
@@ -202,8 +216,8 @@ function RangeRow({
           <input
             type="number"
             inputMode={name === 'humidity' ? 'numeric' : undefined}
-            min={name === 'humidity' ? 0 : -10}
-            max={name === 'humidity' ? 100 : 45}
+            min={name === 'humidity' ? 0 : showTemp(-10, units)}
+            max={name === 'humidity' ? 100 : showTemp(45, units)}
             aria-label={`${label} maximum`}
             aria-invalid={error?.max ? true : undefined}
             aria-describedby={message ? errorId : undefined}

@@ -31,6 +31,7 @@ import { Route as AuthedProfileEmailRouteImport } from './routes/_authed/profile
 import { Route as AuthedProfileGoogleRouteImport } from './routes/_authed/profile/google'
 import { Route as AuthedProfileNameRouteImport } from './routes/_authed/profile/name'
 import { Route as AuthedProfilePasswordRouteImport } from './routes/_authed/profile/password'
+import { Route as AuthedProfileUnitsRouteImport } from './routes/_authed/profile/units'
 import { Route as AuthedRoomsNewRouteImport } from './routes/_authed/rooms/new'
 import { Route as AuthedWaterPlantIdRouteImport } from './routes/_authed/water.$plantId'
 import { Route as AuthedPlantsPlantIdIndexRouteImport } from './routes/_authed/plants/$plantId/index'
@@ -148,6 +149,11 @@ const AuthedProfilePasswordRoute = AuthedProfilePasswordRouteImport.update({
   path: '/profile/password',
   getParentRoute: () => AuthedRoute,
 } as any)
+const AuthedProfileUnitsRoute = AuthedProfileUnitsRouteImport.update({
+  id: '/profile/units',
+  path: '/profile/units',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedRoomsNewRoute = AuthedRoomsNewRouteImport.update({
   id: '/rooms/new',
   path: '/rooms/new',
@@ -212,6 +218,7 @@ export interface FileRoutesByFullPath {
   '/profile/google': typeof AuthedProfileGoogleRoute
   '/profile/name': typeof AuthedProfileNameRoute
   '/profile/password': typeof AuthedProfilePasswordRoute
+  '/profile/units': typeof AuthedProfileUnitsRoute
   '/rooms/new': typeof AuthedRoomsNewRoute
   '/water/$plantId': typeof AuthedWaterPlantIdRoute
   '/plants/$plantId/edit': typeof AuthedPlantsPlantIdEditRoute
@@ -241,6 +248,7 @@ export interface FileRoutesByTo {
   '/profile/google': typeof AuthedProfileGoogleRoute
   '/profile/name': typeof AuthedProfileNameRoute
   '/profile/password': typeof AuthedProfilePasswordRoute
+  '/profile/units': typeof AuthedProfileUnitsRoute
   '/rooms/new': typeof AuthedRoomsNewRoute
   '/water/$plantId': typeof AuthedWaterPlantIdRoute
   '/plants/$plantId/edit': typeof AuthedPlantsPlantIdEditRoute
@@ -274,6 +282,7 @@ export interface FileRoutesById {
   '/_authed/profile/google': typeof AuthedProfileGoogleRoute
   '/_authed/profile/name': typeof AuthedProfileNameRoute
   '/_authed/profile/password': typeof AuthedProfilePasswordRoute
+  '/_authed/profile/units': typeof AuthedProfileUnitsRoute
   '/_authed/rooms/new': typeof AuthedRoomsNewRoute
   '/_authed/water/$plantId': typeof AuthedWaterPlantIdRoute
   '/_authed/plants/$plantId/edit': typeof AuthedPlantsPlantIdEditRoute
@@ -305,6 +314,7 @@ export interface FileRouteTypes {
     | '/profile/google'
     | '/profile/name'
     | '/profile/password'
+    | '/profile/units'
     | '/rooms/new'
     | '/water/$plantId'
     | '/plants/$plantId/edit'
@@ -334,6 +344,7 @@ export interface FileRouteTypes {
     | '/profile/google'
     | '/profile/name'
     | '/profile/password'
+    | '/profile/units'
     | '/rooms/new'
     | '/water/$plantId'
     | '/plants/$plantId/edit'
@@ -366,6 +377,7 @@ export interface FileRouteTypes {
     | '/_authed/profile/google'
     | '/_authed/profile/name'
     | '/_authed/profile/password'
+    | '/_authed/profile/units'
     | '/_authed/rooms/new'
     | '/_authed/water/$plantId'
     | '/_authed/plants/$plantId/edit'
@@ -540,6 +552,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedProfilePasswordRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/profile/units': {
+      id: '/_authed/profile/units'
+      path: '/profile/units'
+      fullPath: '/profile/units'
+      preLoaderRoute: typeof AuthedProfileUnitsRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/rooms/new': {
       id: '/_authed/rooms/new'
       path: '/rooms/new'
@@ -627,6 +646,7 @@ interface AuthedRouteChildren {
   AuthedProfileGoogleRoute: typeof AuthedProfileGoogleRoute
   AuthedProfileNameRoute: typeof AuthedProfileNameRoute
   AuthedProfilePasswordRoute: typeof AuthedProfilePasswordRoute
+  AuthedProfileUnitsRoute: typeof AuthedProfileUnitsRoute
   AuthedRoomsNewRoute: typeof AuthedRoomsNewRoute
   AuthedWaterPlantIdRoute: typeof AuthedWaterPlantIdRoute
   AuthedPlantsPlantIdEditRoute: typeof AuthedPlantsPlantIdEditRoute
@@ -649,6 +669,7 @@ const AuthedRouteChildren: AuthedRouteChildren = {
   AuthedProfileGoogleRoute: AuthedProfileGoogleRoute,
   AuthedProfileNameRoute: AuthedProfileNameRoute,
   AuthedProfilePasswordRoute: AuthedProfilePasswordRoute,
+  AuthedProfileUnitsRoute: AuthedProfileUnitsRoute,
   AuthedRoomsNewRoute: AuthedRoomsNewRoute,
   AuthedWaterPlantIdRoute: AuthedWaterPlantIdRoute,
   AuthedPlantsPlantIdEditRoute: AuthedPlantsPlantIdEditRoute,
