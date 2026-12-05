@@ -13,6 +13,8 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Registered from src/lib/pwa.ts, which also checks for updates when the app comes back.
+      injectRegister: false,
       includeAssets: ['favicon.ico', 'dewly-mark.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
         name: 'Dewly',
