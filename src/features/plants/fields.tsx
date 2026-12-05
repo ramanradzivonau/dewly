@@ -3,7 +3,7 @@ import { useId, useRef, type ChangeEvent } from 'react'
 import { Controller, useFormContext, useWatch, type FieldPath } from 'react-hook-form'
 
 import { FormCard } from '@/components/FormScreen'
-import { ChoiceGroup, Switch } from '@/components/ui/ChoiceGroup'
+import { ChoiceGroup, Switch, type Choice } from '@/components/ui/ChoiceGroup'
 import { NumberSlider } from '@/components/ui/NumberSlider'
 import { Dropdown } from '@/components/ui/Dropdown'
 import { TextField } from '@/components/ui/TextField'
@@ -407,7 +407,7 @@ function SpanField({
 }: {
   name: 'repotted_on' | 'born_on'
   label: string
-  options: { value: string; label: string }[]
+  options: Choice<string>[]
   spans: typeof repotSpans
   fallback?: string
 }) {
