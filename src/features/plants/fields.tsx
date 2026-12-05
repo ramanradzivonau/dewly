@@ -9,6 +9,7 @@ import { Dropdown } from '@/components/ui/Dropdown'
 import { TextField } from '@/components/ui/TextField'
 import { doseUnits, type Fertilizer } from '@/features/fertilizers/api'
 import type { Room } from '@/features/rooms/api'
+import { useUnits } from '@/features/units/useUnits'
 import { lightLabels, windowLabel } from '@/features/rooms/options'
 
 import {
@@ -143,6 +144,7 @@ export function RoomField({ rooms, newRoom = true }: { rooms: Room[]; newRoom?: 
 }
 
 export function PotSoilFields() {
+  const units = useUnits()
   const {
     control,
     register,
@@ -172,8 +174,7 @@ export function PotSoilFields() {
           render={({ field, fieldState }) => (
             <NumberSlider
               label="Diameter"
-              unit="cm"
-              min={0}
+              units={units}
               max={60}
               value={field.value}
               onChange={field.onChange}
@@ -246,6 +247,7 @@ export function PotSoilFields() {
 }
 
 export function PlantSpotFields() {
+  const units = useUnits()
   const { control, register, watch, formState } = useFormContext<PlantFormValues>()
   const hoursId = useId()
 
@@ -258,8 +260,7 @@ export function PlantSpotFields() {
           render={({ field, fieldState }) => (
             <NumberSlider
               label="Height"
-              unit="cm"
-              min={0}
+              units={units}
               max={200}
               value={field.value}
               onChange={field.onChange}

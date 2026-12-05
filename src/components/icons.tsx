@@ -250,3 +250,11 @@ export function GoogleIcon(props: IconProps) {
     </svg>
   )
 }
+
+export function RulerIcon(props: IconProps) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M4 15L15 4l5 5L9 20zM8 11l2 2M11 8l2 2" />
+    </svg>
+  )
+}

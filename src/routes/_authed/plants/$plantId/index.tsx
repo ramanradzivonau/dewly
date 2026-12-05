@@ -26,6 +26,8 @@ import {
 import { PlantPhoto } from '@/features/plants/PlantPhoto'
 import { careInfoSchema, useRecommend } from '@/features/recommend/api'
 import { lightLabels, windowLabel } from '@/features/rooms/options'
+import { length, lengthRange, tempRange } from '@/features/units/units'
+import { useUnits } from '@/features/units/useUnits'
 
 export const Route = createFileRoute('/_authed/plants/$plantId/')({
   loader: async ({ context, params }) => {
@@ -225,6 +227,7 @@ const growthText = { slow: 'Slow', medium: 'Medium', fast: 'Fast' } as const
 
 /** Species care info and pet toxicity from Gemini, marked as AI-generated. */
 function CareInfo({ plant }: { plant: Plant }) {
+  const units = useUnits()
   const parsed = careInfoSchema.safeParse(plant.species?.care_info)
   if (!parsed.success) return null
   const info = parsed.data
@@ -237,7 +240,7 @@ function CareInfo({ plant }: { plant: Plant }) {
     ['Temperature', info.temperature],
     [
       'Growth',
-      `${growthText[info.growth_rate]} · pot ${info.pot_diameter_cm.min}–${info.pot_diameter_cm.max} cm`,
+      `${growthText[info.growth_rate]} · pot ${lengthRange(info.pot_diameter_cm.min, info.pot_diameter_cm.max, units)}`,
     ],
   ]
 
@@ -293,6 +296,7 @@ function Row({
 
 function BasedOn({ plant }: { plant: Plant }) {
   const r = plant.room
+  const units = useUnits()
   const groups: { title: string; items: [string, string][] }[] = [
     {
       title: 'Light',
@@ -306,7 +310,7 @@ function BasedOn({ plant }: { plant: Plant }) {
       title: 'Pot',
       items: [
         [label(potTypeOptions, plant.pot_type), 'Pot type'],
-        [plant.pot_diameter_cm ? `${plant.pot_diameter_cm} cm` : '—', 'Pot size'],
+        [plant.pot_diameter_cm ? length(plant.pot_diameter_cm, units) : '—', 'Pot size'],
         [label(drainageOptions, plant.drainage), 'Drainage'],
         [soilLabel(plant.soil), 'Soil'],
         [plant.repotted_on ? monthYear(plant.repotted_on) : REPOT_UNKNOWN.label, 'Last repotted'],
@@ -315,7 +319,7 @@ function BasedOn({ plant }: { plant: Plant }) {
     {
       title: 'Plant',
       items: [
-        [plant.height_cm ? `${plant.height_cm} cm` : '—', 'Height'],
+        [plant.height_cm ? length(plant.height_cm, units) : '—', 'Height'],
         [plant.born_on ? ageLabel(plant.born_on) : '—', 'Age'],
         [label(nearOptions, plant.near), 'Near'],
       ],
@@ -324,8 +328,8 @@ function BasedOn({ plant }: { plant: Plant }) {
       title: 'Room',
       items: [
         [`${r.humidity_min}–${r.humidity_max}%`, 'Humidity'],
-        [`${r.winter_min}–${r.winter_max} °C`, 'Winter temp'],
-        [`${r.summer_min}–${r.summer_max} °C`, 'Summer temp'],
+        [tempRange(r.winter_min, r.winter_max, units), 'Winter temp'],
+        [tempRange(r.summer_min, r.summer_max, units), 'Summer temp'],
         [r.drafts ? 'Yes' : 'No', 'Drafts'],
       ],
     },

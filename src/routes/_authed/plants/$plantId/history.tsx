@@ -6,6 +6,8 @@ import { z } from 'zod'
 import { ChevronLeftIcon, ClockIcon, DropIcon, FlaskIcon, PlusIcon } from '@/components/icons'
 import { careEventsQuery, type CareEvent } from '@/features/care/api'
 import { plantQuery } from '@/features/plants/api'
+import { length, lengthChange } from '@/features/units/units'
+import { useUnits } from '@/features/units/useUnits'
 import { PlantPhoto } from '@/features/plants/PlantPhoto'
 import {
   healthLabels,
@@ -245,6 +247,7 @@ function EventRow({ event: e }: { event: CareEvent }) {
 /** Progress updates, newest first, with growth against the previous update. */
 function ProgressFeed({ plantId }: { plantId: string }) {
   const { data: entries } = useSuspenseQuery(progressQuery(plantId))
+  const units = useUnits()
 
   return (
     <>
@@ -282,10 +285,10 @@ function ProgressFeed({ plantId }: { plantId: string }) {
                   </span>
                   {entry.height_cm != null && (
                     <span className="text-body font-extrabold text-ink">
-                      {entry.height_cm} cm{' '}
+                      {length(entry.height_cm, units)}{' '}
                       {growth ? (
                         <span className="text-caption font-bold text-primary-text">
-                          {growth > 0 ? `+${growth}` : growth}
+                          {lengthChange(growth, units)}
                         </span>
                       ) : null}
                     </span>

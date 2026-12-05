@@ -13,6 +13,7 @@ import {
   PersonIcon,
   PinIcon,
   PlusIcon,
+  RulerIcon,
   TrashIcon,
 } from '@/components/icons'
 import { authUserQuery, googleIdentity, hasPassword } from '@/features/account/api'
@@ -99,6 +100,15 @@ function ProfileScreen() {
       </Section>
 
       <Fertilizers />
+
+      <Section title="Settings">
+        <Row
+          to="/profile/units"
+          Icon={RulerIcon}
+          label="Unit system"
+          value={profile.units === 'imperial' ? 'Imperial' : 'Metric'}
+        />
+      </Section>
 
       <Section title="Account actions">
         <li>

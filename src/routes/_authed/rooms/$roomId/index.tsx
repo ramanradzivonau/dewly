@@ -6,6 +6,8 @@ import { PlantPhoto } from '@/features/plants/PlantPhoto'
 import { roomQuery } from '@/features/rooms/api'
 import { lightLabels, windowLabel } from '@/features/rooms/options'
 import { plantCount } from '@/features/rooms/format'
+import { tempRange } from '@/features/units/units'
+import { useUnits } from '@/features/units/useUnits'
 
 export const Route = createFileRoute('/_authed/rooms/$roomId/')({
   loader: async ({ context, params }) => {
@@ -19,14 +21,15 @@ export const Route = createFileRoute('/_authed/rooms/$roomId/')({
 function RoomScreen() {
   const { roomId } = Route.useParams()
   const { data: room } = useSuspenseQuery(roomQuery(roomId))
+  const units = useUnits()
   if (!room) return <RoomNotFound />
 
   const windowText =
     room.window_dir === 'none' ? 'no window' : `${windowLabel(room.window_dir)} window`
   const facts = [
     `${lightLabels[room.light].label} · ${windowText}`,
-    `Winter ${room.winter_min}–${room.winter_max} °C`,
-    `Summer ${room.summer_min}–${room.summer_max} °C`,
+    `Winter ${tempRange(room.winter_min, room.winter_max, units)}`,
+    `Summer ${tempRange(room.summer_min, room.summer_max, units)}`,
     `Humidity ${room.humidity_min}–${room.humidity_max}%`,
     room.drafts ? 'Drafts' : 'No drafts',
   ]
