@@ -1,9 +1,16 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { z } from 'zod'
 
-import { ChevronLeftIcon, ClockIcon, DropIcon, FlaskIcon, PlusIcon } from '@/components/icons'
+import {
+  ChevronLeftIcon,
+  ClockIcon,
+  DropIcon,
+  FlaskIcon,
+  PlusIcon,
+  TrashIcon,
+} from '@/components/icons'
 import { careEventsQuery, type CareEvent } from '@/features/care/api'
 import { plantQuery } from '@/features/plants/api'
 import { length, lengthChange } from '@/features/units/units'
@@ -15,7 +22,10 @@ import {
   isProblem,
   progressQuery,
   tagLabel,
+  useDeleteProgress,
+  type ProgressEntry,
 } from '@/features/progress/api'
+import { toast } from '@/lib/toast'
 
 export const Route = createFileRoute('/_authed/plants/$plantId/history')({
   validateSearch: z.object({
@@ -244,6 +254,47 @@ function EventRow({ event: e }: { event: CareEvent }) {
   )
 }
 
+/** Two taps to delete, like deleting a plant; the second must come within a few seconds. */
+function DeleteUpdate({ plantId, entry }: { plantId: string; entry: ProgressEntry }) {
+  const remove = useDeleteProgress(plantId)
+  const [confirming, setConfirming] = useState(false)
+
+  useEffect(() => {
+    if (!confirming) return
+    const timer = setTimeout(() => setConfirming(false), CONFIRM_MS)
+    return () => clearTimeout(timer)
+  }, [confirming])
+
+  const onClick = () => {
+    if (!confirming) {
+      setConfirming(true)
+      return
+    }
+    remove.mutate(entry, {
+      onError: () => {
+        setConfirming(false)
+        toast('Couldn’t delete the update. Try again.', 'error')
+      },
+    })
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={remove.isPending}
+      className={`-mb-2 flex min-h-11 items-center gap-1.5 self-end text-caption font-bold disabled:opacity-50 ${
+        confirming ? 'text-danger' : 'text-ink-subtle'
+      }`}
+    >
+      <TrashIcon width={16} height={16} />
+      {remove.isPending ? 'Deleting…' : confirming ? 'Tap again to delete' : 'Delete'}
+    </button>
+  )
+}
+
+const CONFIRM_MS = 4_000
+
 /** Progress updates, newest first, with growth against the previous update. */
 function ProgressFeed({ plantId }: { plantId: string }) {
   const { data: entries } = useSuspenseQuery(progressQuery(plantId))
@@ -313,6 +364,7 @@ function ProgressFeed({ plantId }: { plantId: string }) {
                 {entry.note && (
                   <p className="text-field-label font-medium text-ink-muted">{entry.note}</p>
                 )}
+                <DeleteUpdate plantId={plantId} entry={entry} />
               </div>
             </article>
           )
