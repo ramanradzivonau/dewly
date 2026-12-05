@@ -42,6 +42,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
+        // iOS reads its launch screen at install time; no need to precache eleven of them.
+        globIgnores: ['**/apple-splash-*.png'],
         // Push and notification taps live in a plain script next to the generated worker.
         importScripts: ['push-sw.js'],
       },
