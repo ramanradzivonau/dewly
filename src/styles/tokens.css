@@ -102,3 +102,48 @@
   /* Shadow */
   --shadow-float: 0 8px 24px rgba(15, 26, 20, 0.12); /* Floating nav bar and + button only. */
 }
+
+/*
+ * Illustration palette: the pot, soil and spot pictures on the add-plant tiles
+ * (src/features/plants/art.ts). Pictures only, never text or UI. `static` keeps every
+ * variable in the output, since the pictures name them only inside var() strings.
+ */
+@theme static {
+  --color-art-leaf: #4f9463;
+  --color-art-leaf-deep: #3c7a4e;
+  --color-art-terracotta-rim: #a9552f;
+  --color-art-saucer: #5c2e19;
+  --color-art-plastic: #3e7fa6;
+  --color-art-plastic-rim: #346e91;
+  --color-art-plastic-shine: #8db8d1;
+  --color-art-ceramic: #f4f1ea;
+  --color-art-ceramic-rim: #ddd7ca;
+  --color-art-wicker: #c2a673;
+  --color-art-wicker-rim: #9c7f4c;
+  --color-art-puddle: #7fb3cc;
+  --color-art-unsure-rim: #a9bcad;
+  --color-art-soil: #5a3e2b;
+  --color-art-soil-dark: #3f2a1c;
+  --color-art-aroid: #6b4a30;
+  --color-art-bark: #a0703f;
+  --color-art-cactus: #c9a877;
+  --color-art-sand: #e9d9b4;
+  --color-art-pebble: #8c8c84;
+  --color-art-peat: #3e2a1e;
+  --color-art-peat-fiber: #6a4b36;
+  --color-art-radiator: #e7e3dd;
+  --color-art-heat: #d9673e;
+  --color-art-wood: #8a6a3a;
+  --color-art-ac: #f4f6f8;
+  --color-art-ac-vent: #9fb3c0;
+  --color-art-air: #5e89a3;
+  /* Tile backgrounds behind the pictures. */
+  --color-art-tile-ceramic: #eeede8;
+  --color-art-tile-terracotta: #f6e6dc;
+  --color-art-tile-wicker: #efe9dd;
+  --color-art-tile-soil: #f1ebe4;
+  --color-art-tile-sand: #f4eee1;
+  --color-art-tile-peat: #eee9e5;
+  --color-art-tile-sprout: #eef4e6;
+  --color-art-tile-heat: #f8e1da;
+}

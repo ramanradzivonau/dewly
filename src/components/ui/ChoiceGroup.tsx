@@ -1,6 +1,11 @@
 import type { ReactNode } from 'react'
 
-export type Choice<T extends string> = { value: T; label: string; hint?: string }
+import { CheckIcon } from '@/components/icons'
+
+/** A small picture over a tinted tile; colors are `var(--color-…)` tokens. */
+export type Art = { tile: string; shapes: readonly { d: string; fill: string }[] }
+
+export type Choice<T extends string> = { value: T; label: string; hint?: string; art?: Art }
 
 type ChoiceGroupProps<T extends string> = {
   label: string
@@ -26,6 +31,40 @@ export function ChoiceGroup<T extends string>({
     <div role="radiogroup" aria-label={label} className={`grid gap-2 ${columns}`}>
       {options.map((option) => {
         const selected = option.value === value
+        if (option.art) {
+          return (
+            <button
+              key={option.value}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => onChange(option.value)}
+              className={`relative flex flex-col gap-1.5 rounded-md border-2 bg-surface p-1.5 pb-2.5 text-ink ${
+                selected ? 'border-primary' : 'border-border'
+              }`}
+            >
+              <span
+                className="flex h-18 items-center justify-center rounded-sm"
+                style={{ background: option.art.tile }}
+              >
+                <svg width="80" height="60" viewBox="0 0 80 60" aria-hidden="true">
+                  {option.art.shapes.map((s, i) => (
+                    <path key={i} d={s.d} fill={s.fill} />
+                  ))}
+                </svg>
+              </span>
+              <span className="text-center text-caption font-extrabold">{option.label}</span>
+              {selected && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-2.5 right-2.5 flex size-5.5 items-center justify-center rounded-pill bg-primary text-on-primary"
+                >
+                  <CheckIcon width={12} height={12} strokeWidth={3.4} />
+                </span>
+              )}
+            </button>
+          )
+        }
         return (
           <button
             key={option.value}

@@ -1,34 +1,36 @@
 import { z } from 'zod'
 
-import type { Choice } from '@/components/ui/ChoiceGroup'
+import type { Art, Choice } from '@/components/ui/ChoiceGroup'
+
+import { ageArt, drainageArt, nearArt, potArt, soilArt } from './art'
 
 export const potTypes = ['plastic', 'ceramic', 'terracotta', 'other'] as const
 export type PotType = (typeof potTypes)[number]
 export const potTypeOptions: Choice<PotType>[] = [
-  { value: 'plastic', label: 'Plastic' },
-  { value: 'ceramic', label: 'Ceramic' },
-  { value: 'terracotta', label: 'Terracotta' },
-  { value: 'other', label: 'Other' },
+  { value: 'plastic', label: 'Plastic', art: potArt.plastic },
+  { value: 'ceramic', label: 'Ceramic', art: potArt.ceramic },
+  { value: 'terracotta', label: 'Terracotta', art: potArt.terracotta },
+  { value: 'other', label: 'Other', art: potArt.other },
 ]
 
 export const drainages = ['yes', 'no', 'unknown'] as const
 export type Drainage = (typeof drainages)[number]
 export const drainageOptions: Choice<Drainage>[] = [
-  { value: 'yes', label: 'Yes' },
-  { value: 'no', label: 'No' },
-  { value: 'unknown', label: 'Not sure' },
+  { value: 'yes', label: 'Yes', art: drainageArt.yes },
+  { value: 'no', label: 'No', art: drainageArt.no },
+  { value: 'unknown', label: 'Not sure', art: drainageArt.unknown },
 ]
 
 /** Soil presets; anything else is stored as the user's own text. */
 export const soils = ['universal', 'aroid_mix', 'cactus_mix', 'peat', 'unknown'] as const
 export type Soil = (typeof soils)[number]
 export const soilOptions: Choice<Soil | 'custom'>[] = [
-  { value: 'universal', label: 'Universal' },
-  { value: 'aroid_mix', label: 'Aroid mix' },
-  { value: 'cactus_mix', label: 'Cactus mix' },
-  { value: 'peat', label: 'Peat-based' },
-  { value: 'unknown', label: 'Not sure' },
-  { value: 'custom', label: 'Other' },
+  { value: 'universal', label: 'Universal', art: soilArt.universal },
+  { value: 'aroid_mix', label: 'Aroid mix', art: soilArt.aroid_mix },
+  { value: 'cactus_mix', label: 'Cactus mix', art: soilArt.cactus_mix },
+  { value: 'peat', label: 'Peat-based', art: soilArt.peat },
+  { value: 'unknown', label: 'Not sure', art: soilArt.unknown },
+  { value: 'custom', label: 'Other', art: soilArt.custom },
 ]
 
 export const isSoilPreset = (soil: string): soil is Soil =>
@@ -40,16 +42,16 @@ export const soilLabel = (soil: string) =>
 export const nears = ['none', 'radiator', 'ac'] as const
 export type Near = (typeof nears)[number]
 export const nearOptions: Choice<Near>[] = [
-  { value: 'none', label: 'Nothing' },
-  { value: 'radiator', label: 'Radiator' },
-  { value: 'ac', label: 'Air conditioner' },
+  { value: 'none', label: 'Nothing', art: nearArt.none },
+  { value: 'radiator', label: 'Radiator', art: nearArt.radiator },
+  { value: 'ac', label: 'Air conditioner', art: nearArt.ac },
 ]
 
 /**
  * "6–12 months ago" style picks, stored as an approximate date (the middle of the span)
  * so the age keeps counting. A date maps back to its span, so re-saving doesn't drift.
  */
-type Span = { value: string; label: string; months: number; upTo: number }
+type Span = { value: string; label: string; months: number; upTo: number; art?: Art }
 
 export const repotSpans: Span[] = [
   { value: 'lt6m', label: 'Less than 6 months', months: 3, upTo: 6 },
@@ -59,10 +61,10 @@ export const repotSpans: Span[] = [
 export const REPOT_UNKNOWN = { value: 'unknown', label: 'Longer / not sure' }
 
 export const ageSpans: Span[] = [
-  { value: 'lt6m', label: 'Under 6 months', months: 3, upTo: 6 },
-  { value: '6_12m', label: '6–12 months', months: 9, upTo: 12 },
-  { value: '1_3y', label: '1–3 years', months: 24, upTo: 36 },
-  { value: 'gt3y', label: 'Over 3 years', months: 48, upTo: Infinity },
+  { value: 'lt6m', label: 'Under 6 months', months: 3, upTo: 6, art: ageArt.lt6m },
+  { value: '6_12m', label: '6–12 months', months: 9, upTo: 12, art: ageArt['6_12m'] },
+  { value: '1_3y', label: '1–3 years', months: 24, upTo: 36, art: ageArt['1_3y'] },
+  { value: 'gt3y', label: 'Over 3 years', months: 48, upTo: Infinity, art: ageArt.gt3y },
 ]
 
 const monthsSince = (date: string) => {
