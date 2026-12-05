@@ -2,7 +2,7 @@ import { queryOptions, useMutation, useQueryClient } from '@tanstack/react-query
 import { z } from 'zod'
 
 import { tasksKey } from '@/features/care/keys'
-import { plantsKey } from '@/features/plants/api'
+import { plantQuery, plantsKey } from '@/features/plants/api'
 import { removePhotos, uploadPhoto } from '@/features/plants/photos'
 import { roomsKey } from '@/features/rooms/api'
 import { supabase } from '@/lib/supabase'
@@ -104,6 +104,53 @@ export function useSaveProgress(userId: string, plantId: string) {
         if (path) await removePhotos([path])
         throw error
       }
+    },
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: tasksKey }),
+        queryClient.invalidateQueries({ queryKey: [...plantsKey, plantId] }),
+        queryClient.invalidateQueries({ queryKey: roomsKey }),
+      ]),
+  })
+}
+
+/**
+ * Deletes an update. Its care event goes too (the entry cascades with it), so the progress
+ * task counts from the previous update again. A cover or height that came from this entry
+ * falls back to the next older update.
+ */
+export function useDeleteProgress(plantId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (entry: ProgressEntry) => {
+      const [plant, entries] = await Promise.all([
+        queryClient.ensureQueryData(plantQuery(plantId)),
+        queryClient.ensureQueryData(progressQuery(plantId)),
+      ])
+      const { error } = await supabase.from('care_events').delete().eq('id', entry.event_id)
+      if (error) throw error
+
+      // Entries are newest first, so the first match in `older` is the previous update.
+      const others = entries.filter((e) => e.id !== entry.id)
+      const older = others.filter((e) => e.at <= entry.at)
+      const newer = others.filter((e) => e.at > entry.at)
+      const patch: { cover_photo?: string | null; height_cm?: number } = {}
+      if (plant && entry.photo_path && plant.cover_photo === entry.photo_path) {
+        patch.cover_photo = older.find((e) => e.photo_path)?.photo_path ?? null
+      }
+      if (
+        plant &&
+        entry.height_cm != null &&
+        plant.height_cm === entry.height_cm &&
+        !newer.some((e) => e.height_cm != null)
+      ) {
+        const previous = older.find((e) => e.height_cm != null)?.height_cm
+        if (previous != null) patch.height_cm = previous
+      }
+      if (Object.keys(patch).length > 0) {
+        await supabase.from('plants').update(patch).eq('id', plantId)
+      }
+      if (entry.photo_path) await removePhotos([entry.photo_path])
     },
     onSuccess: () =>
       Promise.all([
