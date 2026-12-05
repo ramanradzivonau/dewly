@@ -49,6 +49,21 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        // Libraries change far less often than the app, so they get their own long-lived
+        // chunks: after a deploy the installed app re-downloads only the app code.
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return
+          if (/[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'react'
+          if (/[\\/]node_modules[\\/](@supabase|iceberg-js)[\\/]/.test(id)) return 'supabase'
+          if (/[\\/]node_modules[\\/]@tanstack[\\/]/.test(id)) return 'tanstack'
+          if (/[\\/]node_modules[\\/](zod|react-hook-form|@hookform)[\\/]/.test(id)) return 'forms'
+        },
+      },
+    },
+  },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
